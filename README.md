@@ -2,7 +2,7 @@
 
 BidDrive is a native Android application for exploring vehicle auctions, viewing vehicle details, placing bids, and managing a personal watchlist. It uses **Kotlin + Jetpack Compose** on Android and a **Node.js/TypeScript API with PostgreSQL** on the backend.
 
-[![Backend Health](https://img.shields.io/badge/API-health%20check-brightgreen)](https://biddrive-api.onrender.com/api/healthz) [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com/) [![Backend](https://img.shields.io/badge/backend-Render-46E3B7)](https://render.com/)
+[![Backend Health](https://img.shields.io/badge/API-health%20check-brightgreen)](https://biddrive-api-6var.onrender.com/api/healthz) [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com/) [![Backend](https://img.shields.io/badge/backend-Render-46E3B7)](https://render.com/)
 
 ## 📲 Download the Android app
 
@@ -37,13 +37,13 @@ BidDrive is a native Android application for exploring vehicle auctions, viewing
 | Networking | Retrofit, OkHttp, Kotlin serialization |
 | Session storage | Android DataStore |
 | Backend | Node.js, Express, TypeScript |
-| Database | PostgreSQL with Drizzle ORM/tooling |
+| Database | PostgreSQL (Neon) with Drizzle ORM/tooling |
 | Hosting | Render |
 
 ## 🌐 Live backend
 
-- **API base URL:** `https://biddrive-api.onrender.com/api/`
-- **Health check:** [`https://biddrive-api.onrender.com/api/healthz`](https://biddrive-api.onrender.com/api/healthz)
+- **API base URL:** `https://biddrive-api-6var.onrender.com/api/`
+- **Health check:** [`https://biddrive-api-6var.onrender.com/api/healthz`](https://biddrive-api-6var.onrender.com/api/healthz)
 
 The health-check endpoint should return a successful status when the backend is available. Render free services may sleep when idle, so the first request after inactivity can take longer.
 
@@ -99,7 +99,7 @@ The local API health endpoint is expected at `http://localhost:8080/api/healthz`
 3. Configure the backend base URL for your build. For the deployed API, use:
 
    ```text
-   https://biddrive-api.onrender.com/api/
+   https://biddrive-api-6var.onrender.com/api/
    ```
 
    The URL must end in `/api/`. The project supports configuring it through `android/local.properties` using `biddrive.apiBaseUrl=...` or through the Gradle property `-PbiddriveApiBaseUrl=...`.
@@ -110,13 +110,14 @@ Keep signing keystores and passwords private. Do not commit them to the reposito
 
 ## 🚀 Deploy the backend to Render
 
-The repository includes a root-level `render.yaml` Blueprint for deploying the backend and its PostgreSQL database.
+The repository includes a root-level `render.yaml` Blueprint for deploying the backend web service. The PostgreSQL database is hosted externally on **Neon**.
 
 1. Push the complete repository to GitHub, with `render.yaml`, `android/`, and `backend/` at the repository root.
-2. In Render, select **New → Blueprint** and choose this repository and the intended branch.
-3. Review the resources and environment variables shown by Render, then approve deployment.
-4. Wait for the build and deployment to finish. Check the service logs if anything fails.
-5. Verify the health endpoint: `https://biddrive-api.onrender.com/api/healthz`.
+2. Create a PostgreSQL database in [Neon](https://console.neon.tech) and copy its **Direct** (non-pooled) connection string (`?sslmode=require`).
+3. In Render, select **New → Blueprint** and choose this repository and the intended branch.
+4. Set `DATABASE_URL` in Render's **Environment** tab to your Neon connection string (`DATABASE_SSL` is auto-enabled with verified TLS for remote hosts like `*.neon.tech`). Use the Direct URL if `drizzle-kit push` during build encounters pooling issues.
+5. Wait for the build and deployment to finish. Check the service logs if anything fails.
+6. Verify the health endpoint: `https://biddrive-api-6var.onrender.com/api/healthz`.
 
 Do not create a second database or change the existing Render service unnecessarily if the current deployment is already healthy. A GitHub push can trigger an automatic redeploy because the service is connected to the repository.
 
