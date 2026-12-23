@@ -1,8 +1,4 @@
-# Render Blueprint: Web Service + PostgreSQL. Deploy via Dashboard > New > Blueprint.
-databases:
-  - name: biddrive-db
-    plan: free
-    databaseName: biddrive
+# Render Blueprint: Web Service backed by an external PostgreSQL database (Neon).
 services:
   - type: web
     name: biddrive-api
@@ -16,10 +12,10 @@ services:
         value: 22
       - key: NODE_ENV
         value: production
+      # External PostgreSQL connection string (Neon).
+      # Include ?sslmode=require; use the DIRECT URL if `drizzle-kit push` has pooling issues.
       - key: DATABASE_URL
-        fromDatabase:
-          name: biddrive-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: ENABLE_DEMO
