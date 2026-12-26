@@ -1,144 +1,197 @@
-# BidDrive — Android Vehicle Auction App
+<div align="center">
 
-BidDrive is a native Android application for exploring vehicle auctions, viewing vehicle details, placing bids, and managing a personal watchlist. It uses **Kotlin + Jetpack Compose** on Android and a **Node.js/TypeScript API with PostgreSQL** on the backend.
+# BidDrive
 
-[![Backend Health](https://img.shields.io/badge/API-health%20check-brightgreen)](https://biddrive-api-6var.onrender.com/api/healthz) [![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](https://developer.android.com/) [![Backend](https://img.shields.io/badge/backend-Render-46E3B7)](https://render.com/)
+**Own The Apex — Native Android Vehicle Auction Platform**
 
-## 📲 Download the Android app
+A full-stack vehicle auction marketplace featuring a **Kotlin + Jetpack Compose** Android app, a **Node.js / Express 5 / PostgreSQL** backend API with transactional row-locked bidding, and an operational **React Admin Dashboard**.
 
-**[Download the latest BidDrive APK](https://github.com/Amlan0p/Bid-Drive/releases/latest)**
+[![Download APK](https://img.shields.io/badge/Download_APK-v1.0.0-FFB020?style=for-the-badge&logo=android&logoColor=black)](https://github.com/Amlan0p/Bid-Drive/releases/latest)
+[![Kotlin](https://img.shields.io/badge/Kotlin_2.2-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/compose)
+[![Express 5](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL_·_Drizzle-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://orm.drizzle.team)
 
-1. Open the latest release and download the `.apk` file from **Assets**.
-2. Open the downloaded APK on your Android device.
-3. If Android prompts you, allow installation from the browser or file manager you used to download it.
-4. Complete the installation and open BidDrive.
+[Download Latest APK](https://github.com/Amlan0p/Bid-Drive/releases/latest) · [App Preview](#-app-preview) · [Features](#-key-features) · [Architecture](#-architecture) · [API](#-api-overview) · [Local Setup](#-local-setup)
 
-> Install APKs only from a source you trust. BidDrive is distributed through GitHub Releases and is not necessarily available on Google Play.
+<br />
 
-## ✨ Features
+<img src="docs/screenshots/app-preview.png" alt="BidDrive Android App Preview" width="100%" />
 
-- Native Android UI built with Kotlin and Jetpack Compose.
-- Welcome screen, account registration, and sign-in.
-- Browse and search vehicle auction listings.
-- View vehicle and auction details.
-- Place bids with server-side validation.
-- View personal bid statuses, including leading, outbid, won, and lost where applicable.
-- Save auctions to a personal watchlist.
-- Light, dark, and system theme options.
-- Backend-connected data rather than relying on a local-only catalogue.
+<sub><em>App UI preview composed from BidDrive's exact Compose palette, bundled fonts (Space Grotesk, Geist, JetBrains Mono), app logo, and demo vehicle photography. <a href="https://github.com/Amlan0p/Bid-Drive/releases/latest">Install the APK</a> to bid live on Android.</em></sub>
 
-**Availability note:** Online payments are not implemented; the API currently reports payment integration as coming soon. Auction updates use periodic polling in the Android app, not a real-time socket connection.
-
-## 🧱 Technology stack
-
-| Component | Technology |
-|---|---|
-| Android app | Kotlin, Jetpack Compose, ViewModels, StateFlow |
-| Networking | Retrofit, OkHttp, Kotlin serialization |
-| Session storage | Android DataStore |
-| Backend | Node.js, Express, TypeScript |
-| Database | PostgreSQL (Neon) with Drizzle ORM/tooling |
-| Hosting | Render |
-
-## 🌐 Live backend
-
-- **API base URL:** `https://biddrive-api-6var.onrender.com/api/`
-- **Health check:** [`https://biddrive-api-6var.onrender.com/api/healthz`](https://biddrive-api-6var.onrender.com/api/healthz)
-
-The health-check endpoint should return a successful status when the backend is available. Render free services may sleep when idle, so the first request after inactivity can take longer.
-
-## 📁 Repository structure
-
-```text
-Bid-Drive/
-├── android/          # Native Android app (Kotlin + Jetpack Compose)
-├── backend/          # API server, database schema, and backend packages
-├── render.yaml       # Root-level Render Blueprint for the full repository
-├── README.md
-└── .gitignore
-```
-
-Render uses `rootDir: backend` in the root-level Blueprint to deploy the API. The Android app is kept in the same GitHub repository but is not built by Render.
-
-## 🛠️ Run the backend locally
-
-### Requirements
-
-- Node.js 20 or 22
-- pnpm 10
-- PostgreSQL 14 or newer
-
-### Setup
-
-```bash
-cd backend
-cp .env.example .env
-```
-
-Edit `backend/.env` and provide the required database connection string and a strong `JWT_SECRET`. Do not commit `.env` or real secrets to GitHub.
-
-Then run:
-
-```bash
-npm install -g pnpm@10
-pnpm install
-set -a
-. ./.env
-set +a
-pnpm --filter @workspace/db push
-pnpm --filter @workspace/api-server build
-pnpm --filter @workspace/api-server start
-```
-
-The local API health endpoint is expected at `http://localhost:8080/api/healthz`.
-
-## 📱 Build the Android app
-
-1. Install Android Studio and the required Android SDK/JDK versions.
-2. Open the `android/` folder in Android Studio and allow Gradle sync to finish.
-3. Configure the backend base URL for your build. For the deployed API, use:
-
-   ```text
-   https://biddrive-api-6var.onrender.com/api/
-   ```
-
-   The URL must end in `/api/`. The project supports configuring it through `android/local.properties` using `biddrive.apiBaseUrl=...` or through the Gradle property `-PbiddriveApiBaseUrl=...`.
-4. Build and test the app on an emulator or physical Android device.
-5. For distribution, create a signed release APK in Android Studio (**Build → Generate Signed Bundle / APK**) and upload it to a GitHub Release.
-
-Keep signing keystores and passwords private. Do not commit them to the repository.
-
-## 🚀 Deploy the backend to Render
-
-The repository includes a root-level `render.yaml` Blueprint for deploying the backend web service. The PostgreSQL database is hosted externally on **Neon**.
-
-1. Push the complete repository to GitHub, with `render.yaml`, `android/`, and `backend/` at the repository root.
-2. Create a PostgreSQL database in [Neon](https://console.neon.tech) and copy its **Direct** (non-pooled) connection string (`?sslmode=require`).
-3. In Render, select **New → Blueprint** and choose this repository and the intended branch.
-4. Set `DATABASE_URL` in Render's **Environment** tab to your Neon connection string (`DATABASE_SSL` is auto-enabled with verified TLS for remote hosts like `*.neon.tech`). Use the Direct URL if `drizzle-kit push` during build encounters pooling issues.
-5. Wait for the build and deployment to finish. Check the service logs if anything fails.
-6. Verify the health endpoint: `https://biddrive-api-6var.onrender.com/api/healthz`.
-
-Do not create a second database or change the existing Render service unnecessarily if the current deployment is already healthy. A GitHub push can trigger an automatic redeploy because the service is connected to the repository.
-
-## 🔐 Security notes
-
-- Never commit API keys, database credentials, JWT secrets, signing keys, or passwords.
-- Use HTTPS for production API traffic.
-- Keep authentication and bid validation on the server; do not treat client-side checks as authoritative.
-- The demo-login feature is controlled by the backend's `ENABLE_DEMO` setting. If enabled, use only the demo account documented by the project/backend configuration and never use demo credentials for a real account.
-
-## 🧭 Current limitations
-
-- Online payment processing is not implemented.
-- Android auction refresh is periodic polling rather than live socket updates.
-- Render free-tier services can take time to wake after inactivity.
-- Social sign-in, identity verification, escrow, and other features not implemented in the current app should not be assumed available.
-
-## 📄 License
-
-No license has been specified yet. Unless a license is added to this repository, reuse and redistribution are not automatically permitted.
+</div>
 
 ---
 
-Built as a native Android vehicle-auction project, with its backend deployed separately on Render.
+## Overview
+
+**BidDrive** delivers a focused, motorsport-inspired vehicle auction experience built for reliability under concurrent bidding. Buyers browse curated Indian vehicle auctions, inspect specs and anonymized bid histories, place server-validated **INR** bids protected by PostgreSQL row locks, track leading/outbid/won/lost statuses, and manage watchlists — all backed by a type-safe **pnpm monorepo** API and OpenAPI codegen pipeline.
+
+---
+
+## Key Features
+
+### Native Android App (`android/`)
+- **Onboarding & Demo Access** — Welcome hero showcase (shown once via DataStore), Sign In, Sign Up (validated password strength), and one-click **Demo Login** (`demo@biddrive.app`).
+- **Live & Upcoming Auction Feeds** — Browse featured, live, and upcoming vehicle lots with countdown timers, city/fuel/year/price filters, and sorting (`SearchFiltersScreen`).
+- **Auction Details & Transactional Bidding** — Multi-image pager, specs & damage notes, anonymized `Bidder #0001` history, minimum-increment validation, and dedicated `BidConfirmationScreen`.
+- **Lifecycle-Aware Live Polling** — `PollWhileStarted` automatically refreshes Auction Details every **5 s**, My Bids every **15 s**, and Home/Explore/Watchlist every **30 s**.
+- **My Bids, Watchlist & Profile** — Track bid outcomes (`leading`, `outbid`, `won`, `lost`), save favorite lots, edit profile, and switch between `LIGHT`, `DARK`, and `SYSTEM` themes.
+- **Cold-Start Friendly** — 45 s OkHttp read timeout and friendly wake-up messages tailored for Render free-tier hosting.
+
+### Backend API (`backend/artifacts/api-server/`)
+- **Concurrency-Safe Bidding** — Every bid executes inside a PostgreSQL transaction using `SELECT ... FOR UPDATE` row locking to prevent race conditions, verifying live status, non-seller identity, integer INR amount, and minimum next bid increment — automatically generating `outbid` notifications.
+- **Automated Auction Lifecycle** — Background `syncAuctionStatuses()` loop runs every **15 s** to transition auctions (`upcoming` → `live` → `ended`) and assign winners.
+- **Real-Time Socket.IO Server** — Mounted at `/api/socket.io` with auction rooms (`join_auction`, `leave_auction`) and broadcast helpers *(Android currently uses REST polling for reliability)*.
+- **Car Moderation & Analytics** — Full CRUD for vehicle submissions, admin approve/reject with reasons, user ban/unban, and dashboard/revenue analytics endpoints.
+- **Seeded Demo Catalog** — 10 sample vehicles (`Porsche 911`, `BMW 5 Series`, `Mercedes-Benz E-Class`, `Audi Q7`, `Toyota Camry`, `Honda City`, `Hyundai Creta`, `Mahindra XUV700`, `Tata Nexon EV`, `Volkswagen Tiguan`) with served studio PNGs at `/api/cars/images/*`.
+
+### Web Admin Dashboard (`backend/artifacts/admin-dashboard/`)
+- **Operations Console** — React + Vite + Tailwind + shadcn/ui + Recharts SPA covering KPI dashboard, auctions management, car approvals/rejections, user moderation, payments table, and revenue analytics using generated `@workspace/api-client-react` hooks. *(Run locally; not deployed in `render.yaml`.)*
+
+> [!NOTE]
+> Online checkout is intentionally a placeholder in v1.0.0 — `POST /api/payments/intent` returns HTTP `501` (`payments_unavailable`). The Android profile screen surfaces this clearly.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart TB
+    Android["Android App<br/>Kotlin + Jetpack Compose<br/>Retrofit · Kotlinx Serialization · DataStore"]
+    Admin["Web Admin Dashboard<br/>React + Vite + Recharts<br/>Generated Orval Hooks"]
+    API["Express 5 API Server<br/>JWT · Socket.IO · 15s Status Sync"]
+    DB[("PostgreSQL (Neon)<br/>Drizzle ORM · 7 Tables<br/>SELECT FOR UPDATE Bid Locks")]
+    Spec["OpenAPI Spec (lib/api-spec)<br/>→ Orval Zod + React Query Codegen"]
+
+    Android -->|"REST Polling (5s / 15s / 30s)<br/>Bearer JWT"| API
+    Admin -->|"Admin JWT"| API
+    API --> DB
+    Spec -.-> API
+    Spec -.-> Admin
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Android** | Kotlin 2.2.10, AGP 9.1.1, Gradle 9.3.1, Jetpack Compose (`2024.09.00`), Material 3, Navigation Compose 2.8, Coil 2.7, Retrofit 2.12, `kotlinx-serialization-json`, OkHttp 4.10, DataStore, Coroutines, Robolectric & JUnit |
+| **Backend API** | Node.js 22, pnpm 10, Express 5, TypeScript 5.9, Socket.IO 4.8, `bcryptjs`, `jsonwebtoken`, `pino` logging, `esbuild` |
+| **Database & ORM** | PostgreSQL (Neon-ready auto-TLS), Drizzle ORM, `drizzle-kit`, `drizzle-zod` (7 tables: `users`, `cars`, `auctions`, `bids`, `watchlist`, `payments`, `notifications`) |
+| **API Contract** | OpenAPI 3 (`lib/api-spec`) + Orval codegen (`@workspace/api-zod`, `@workspace/api-client-react`) |
+| **Admin Web App** | React, Vite, Tailwind CSS, Radix/shadcn UI, Wouter, TanStack Query, Recharts, Framer Motion |
+| **CI/CD & Hosting** | GitHub Actions APK release workflow (`.github/workflows/release-apk.yml`), Render Blueprint (`render.yaml`) |
+
+---
+
+## App Navigation
+
+| Bottom Tab | Screen | Purpose |
+| :--- | :--- | :--- |
+| **Home** | `HomeScreen` | Live & upcoming auctions, search shortcut, quick refresh |
+| **Explore** | `ExploreScreen` | Full catalog browse with `SearchFiltersScreen` |
+| **My Bids** | `MyBidsScreen` | Track leading, outbid, won & lost bids |
+| **Watchlist** | `WatchlistScreen` | Saved vehicles synced with backend |
+| **Profile** | `ProfileScreen` | Account editing, Light/Dark/System theme & logout |
+
+Auth & bidding flows: `Welcome`, `SignIn`, `SignUp`, `AuctionDetails`, `BidConfirmation`, and `SearchFilters`.
+
+---
+
+## API Overview
+
+All routes are mounted under `/api`.
+
+| Group | Endpoints |
+| :--- | :--- |
+| **Health & Auth** | `GET /healthz` · `POST /auth/{register,login,demo,admin-sign-in}` · `GET /auth/demo-info` |
+| **Me** | `GET /me` · `GET/PATCH /users/me` · `GET /bids/my` |
+| **Auctions & Bids** | `GET /auctions{,/live,/upcoming,/:id,/:id/bids}` · `POST /auctions/:id/bids` · `POST/PATCH/DELETE /auctions` *(admin)* |
+| **Cars** | `GET /cars{,/:id,/my}` · `POST/PATCH/DELETE /cars` · `POST /cars/:id/{approve,reject}` *(admin)* · `GET /cars/images/*` |
+| **Engagement** | `GET /watchlist` · `POST/DELETE /watchlist/:auctionId` · `GET /notifications` · `POST /notifications/{read-all,/:id/read}` |
+| **Admin & Payments** | `GET /users{,/:id}` · `PATCH /users/:id` · `POST /users/:id/{ban,unban}` · `GET /analytics/{dashboard,auctions,revenue}` · `GET /payments{,/my}` |
+
+---
+
+## Download APK
+
+- **Latest Release:** [`github.com/Amlan0p/Bid-Drive/releases/latest`](https://github.com/Amlan0p/Bid-Drive/releases/latest)
+- **Live Backend API:** `https://biddrive-api-6var.onrender.com/api/` (health check: `/api/healthz`)
+- **Requirements:** Android 8.0+ (`minSdk 26`, `targetSdk 36`)
+- **Demo Account:** Email `demo@biddrive.app` · Password `Demo#Drive2026` (or tap *Demo Login* in the app)
+
+---
+
+## Local Setup
+
+### 1. Backend & Admin Dashboard (pnpm Monorepo)
+
+```bash
+git clone https://github.com/Amlan0p/Bid-Drive.git
+cd Bid-Drive/backend
+
+cp .env.example .env
+npm install -g pnpm@10
+pnpm install
+
+set -a; . ./.env; set +a
+pnpm --filter @workspace/db push
+pnpm --filter @workspace/api-server build
+pnpm --filter @workspace/api-server start   # http://localhost:8080/api/healthz
+```
+
+Optional commands:
+- Seed/reset demo auctions: `pnpm --filter @workspace/api-server seed:demo` or `reset:demo`
+- Run admin dashboard locally: `pnpm --filter @workspace/admin-dashboard dev`
+
+| Env Variable | Purpose |
+| :--- | :--- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | JWT secret (required ≥ 32 chars in production) |
+| `PORT` | Default: `8080` |
+| `ENABLE_DEMO` / `SEED_DEMO_DATA` | Control demo login and automatic 10-car catalog seeding |
+| `ADMIN_SECRET` | Optional ≥ 16 char secret enabling `/api/auth/admin-sign-in` |
+
+### 2. Android App
+
+1. Copy `android/local.properties.example` → `android/local.properties`.
+2. Optionally override `biddrive.apiBaseUrl=http://10.0.2.2:8080/api/` (must end in `/api/`).
+3. Open `android/` in **Android Studio** (Java 17, Gradle 9.3.1), sync, and run — or run `./gradlew :app:assembleDebug`.
+
+---
+
+## Project Structure
+
+```text
+Bid-Drive/
+├── .github/workflows/release-apk.yml   # Builds & publishes debug APK to GitHub Releases
+├── render.yaml                         # Render Blueprint deploying backend/
+├── android/
+│   ├── gradle/libs.versions.toml       # Dependency version catalog
+│   └── app/src/main/
+│       ├── java/app/biddrive/android/  # Api, Repositories, SessionStore, AppNav, Theme, Screens
+│       └── res/                        # Logo, hero photo, Space Grotesk/Geist/JetBrains fonts
+└── backend/
+    ├── artifacts/
+    │   ├── api-server/                 # Express 5 + Socket.IO API, demo seeder, 10 car PNGs
+    │   └── admin-dashboard/            # React + Vite + shadcn + Recharts operations console
+    └── lib/
+        ├── db/                         # Drizzle PostgreSQL schema (7 tables)
+        ├── api-spec/                   # OpenAPI spec + Orval config
+        ├── api-zod/                    # Generated request/response validators
+        └── api-client-react/           # Generated React Query hooks
+```
+
+---
+
+## Author
+
+Built by **Amlan Kar** — B.Tech CSE Student, Narula Institute of Technology
+
+[![Portfolio](https://img.shields.io/badge/Portfolio-amlan0p.github.io-6D28D9?style=flat-square&logo=googlechrome&logoColor=white)](https://amlan0p.github.io/Portfolio/)
+[![GitHub](https://img.shields.io/badge/GitHub-Amlan0p-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/Amlan0p)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Amlan_Kar-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/amlan-kar-961b7b43b)
+[![Email](https://img.shields.io/badge/Email-amlankar00%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white)](mailto:amlankar00@gmail.com)
